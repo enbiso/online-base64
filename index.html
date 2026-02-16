@@ -1,10 +1,11 @@
+<!DOCTYPE html>
 <html>
 
 <head>
     <title>Simple online base64 encode/decode</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.7.0/css/bulma.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.0/clipboard.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/1.0.4/css/bulma.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.11/clipboard.min.js"></script>
     <style>
         .column {
             padding-bottom: 0;
@@ -53,37 +54,41 @@
         <hr/>
         <p class="has-text-centered">
             With &hearts; by
-            <a target="blank" href="https://www.enbiso.com">enbiso</a> |
-            <a target="blank" href="https://github.com/enbiso/online-base64">Fork in Github</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://www.enbiso.com">enbiso</a> |
+            <a target="_blank" rel="noopener noreferrer" href="https://github.com/enbiso/online-base64">Fork in Github</a>
         </p>
     </div>
 
     <script>
-        var app = new Vue({
-            el: '#app',
-            data: {
-                text: '',
-                base64: '',
-                passwordLength: 16
+        var app = Vue.createApp({
+            data: function () {
+                return {
+                    text: '',
+                    base64: '',
+                    passwordLength: 16
+                };
             },
             methods: {
                 encode: function (event) {
-                    this.$data.base64 = btoa(this.$data.text);
+                    this.base64 = btoa(this.text);
                 },
                 decode: function (event) {
-                    this.$data.text = atob(this.$data.base64);
+                    this.text = atob(this.base64);
                 },
                 genPassword: function (event) {
                     const possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-                    let text = "";                    
-                    for (let i = 0; i < this.$data.passwordLength; i++) {
-                        text += possible.charAt(Math.floor(Math.random() * possible.length));
+                    let text = "";
+                    const array = new Uint32Array(this.passwordLength);
+                    crypto.getRandomValues(array);
+                    for (let i = 0; i < this.passwordLength; i++) {
+                        text += possible.charAt(array[i] % possible.length);
                     }
-                    this.$data.text = text;
+                    this.text = text;
                     this.encode(event);
                 }
             }
         });
+        app.mount('#app');
         new ClipboardJS('.clip-btn');
     </script>
 
